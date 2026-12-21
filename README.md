@@ -140,19 +140,17 @@ The images in this README are rendered by Robolectric tests from the real Compos
 gradlew.bat :app:testDebugUnitTest :wear:testDebugUnitTest -Pscreenshots
 ```
 
+### Release signing
+
+On a trusted machine with Bash, JDK 17+ and GitHub CLI authenticated as the repository owner, run `bash scripts/setup-signing.sh` once. The script creates one PKCS12 keystore for phone and watch. It uploads the four Actions secrets via GitHub CLI and refuses to replace an existing release keystore. Keep an encrypted offline backup of **both** files in `~/.material-untis-signing/`. Anyone with both files can sign updates. GitHub does not provide a way to download secret values later.
+
+The published APKs through v0.6.1 used temporary debug keys. Moving to the first stable release requires a one-time uninstall on each affected device, which clears local app data. Make sure you can sign in again first. Keep using the same keystore for all subsequent releases. Local debug builds remain separate from this signing process.
+
 ### Publishing a new version
 
-1. Bump `versionCode` / `versionName` in `app/build.gradle.kts` and `wear/build.gradle.kts`.
-2. Tag and push: `git tag v0.6.0 && git push origin main --tags`
-3. GitHub Actions runs the `:core` tests, builds both release APKs and publishes the release.
-
-Without signing secrets, release builds are debug-signed – fine for sideloading, but the key changes per machine, so updates won't install over each other. For a stable key, add these repository secrets:
-
-| Secret | Used for |
-|---|---|
-| `RELEASE_KEYSTORE_BASE64` | the keystore (`.jks`), base64-encoded |
-| `RELEASE_KEYSTORE_PASSWORD` | keystore password |
-| `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` | the signing key inside it |
+1. Bump `versionCode` and `versionName` in both `app/build.gradle.kts` and `wear/build.gradle.kts`.
+2. Push the commit and its version tag, e.g. `git tag v0.6.2 && git push --atomic origin main refs/tags/v0.6.2`.
+3. GitHub Actions runs the core tests and builds both APKs. Without release credentials, local release builds are unsigned and the workflow cannot publish them.
 
 ## Disclaimer
 

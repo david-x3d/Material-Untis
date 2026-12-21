@@ -16,8 +16,7 @@ android {
         versionName = "0.6.1"
     }
 
-    // Release signing comes from the environment (CI secrets). Without it, release builds are
-    // debug-signed, which is fine for sideloading but changes with every machine.
+    // A missing release key must never silently select a machine-specific debug key.
     val releaseKeystore = System.getenv("RELEASE_KEYSTORE")
     signingConfigs {
         if (releaseKeystore != null) {
@@ -36,7 +35,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
