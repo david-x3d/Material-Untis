@@ -142,7 +142,9 @@ gradlew.bat :app:testDebugUnitTest :wear:testDebugUnitTest -Pscreenshots
 
 ### Release signing
 
-On a trusted machine with Bash, JDK 17+ and GitHub CLI authenticated as the repository owner, run `bash scripts/setup-signing.sh` once. The script creates one PKCS12 keystore for phone and watch. It uploads the four Actions secrets via GitHub CLI and refuses to replace an existing release keystore. Keep an encrypted offline backup of **both** files in `~/.material-untis-signing/`. Anyone with both files can sign updates. GitHub does not provide a way to download secret values later.
+On a trusted machine with Bash, OpenSSL and GitHub CLI authenticated as the repository owner, run `bash /path/to/Material-Untis/scripts/setup-signing.sh` from the private backup directory. Use `--check` for offline verification only. The script checks the certificate fingerprint and uploads the four Actions secrets via GitHub CLI. It refuses to replace an existing release keystore. Keep an encrypted offline backup of **both** `release.p12` and `password`. Anyone with both files can sign updates. GitHub does not provide a way to download secret values later.
+
+Release certificate SHA-256: `c740b4e808126e4735c03e8a873309cf725ea2a97ec1091def8ede638b8458fc`
 
 The published APKs through v0.6.1 used temporary debug keys. Moving to the first stable release requires a one-time uninstall on each affected device, which clears local app data. Make sure you can sign in again first. Keep using the same keystore for all subsequent releases. Local debug builds remain separate from this signing process.
 

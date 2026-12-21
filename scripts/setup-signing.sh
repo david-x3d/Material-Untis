@@ -5,15 +5,22 @@ set -euo pipefail
 umask 077
 export GH_HOST=github.com
 repo=david-x3d/Material-Untis
-dir="$HOME/.material-untis-signing"
 alias_name=material-untis
-keystore="$dir/release.p12"
-password="$dir/password"
+keystore=release.p12
+password=password
+expected=c740b4e808126e4735c03e8a873309cf725ea2a97ec1091def8ede638b8458fc
 
-for tool in gh keytool base64; do
-    command -v "$tool" >/dev/null || { echo "Missing $tool (requires GitHub CLI and a JDK)." >&2; exit 1; }
-done
-# Check access before generating a key. Never replace an active signing identity.
+if [[ ! -s "$keystore" || ! -s "$password" ]]; then
+    echo "Run inside the private backup folder with release.p12 and password." >&2
+    exit 1
+fi
+chmod 600 "$keystore" "$password"
+actual=$(openssl pkcs12 -in "$keystore" -passin file:"$password" -clcerts -nokeys |
+    openssl x509 -outform DER | openssl dgst -sha256 -binary | od -An -tx1 | tr -d ' \n')
+[[ "$actual" == "$expected" ]] || { echo "Unexpected signing certificate." >&2; exit 1; }
+echo "Verified certificate SHA-256: $actual"
+if [[ ${1:-} == --check ]]; then exit 0; fi
+
 list_secrets() {
     gh api --paginate "repos/$repo/actions/secrets?per_page=100" --jq '.secrets[].name'
 }
@@ -22,22 +29,6 @@ if grep -qx RELEASE_KEYSTORE_BASE64 <<<"$existing"; then
     echo "A release keystore already exists on GitHub. No changes made." >&2
     exit 1
 fi
-if [[ ! -d "$dir" ]]; then
-    if grep -Eq '^RELEASE_(KEYSTORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD)$' <<<"$existing"; then
-        echo "Partial signing configuration found. Restore the original backup first." >&2
-        exit 1
-    fi
-    mkdir -m 700 "$dir"
-    head -c 36 /dev/urandom | base64 > "$password"
-    keytool -genkeypair -storetype PKCS12 -keystore "$keystore" -alias "$alias_name" \
-        -storepass:file "$password" -keypass:file "$password" -validity 14610 \
-        -keyalg RSA -keysize 3072 -sigalg SHA256withRSA -dname "CN=Material-Untis"
-fi
-# Reuse the same local backup if an earlier upload stopped midway.
-[[ -s "$keystore" && -s "$password" ]] || { echo "Incomplete backup in $dir. Restore it first." >&2; exit 1; }
-keytool -list -keystore "$keystore" -alias "$alias_name" -storepass:file "$password"
-echo "Store an encrypted offline backup of $dir (both files). Never commit or share it."
-
 # gh encrypts values locally. Upload the keystore last so a partial setup cannot sign.
 for name in RELEASE_KEY_PASSWORD RELEASE_KEYSTORE_PASSWORD; do
     tr -d '\r\n' < "$password" | gh secret set "$name" -R "$repo"
