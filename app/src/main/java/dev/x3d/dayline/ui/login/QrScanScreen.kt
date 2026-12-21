@@ -82,6 +82,7 @@ fun QrScanScreen(
                         if (text != null) {
                             val parsed = QrLoginParser.parse(text)
                             if (parsed != null) {
+                                analysis.clearAnalyzer()
                                 image.close()
                                 draftStore.latest = QrDraft(parsed.user, parsed.secret, parsed.school)
                                 previewView.post(onDone)

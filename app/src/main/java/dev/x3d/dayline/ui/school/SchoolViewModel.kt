@@ -30,15 +30,12 @@ class SchoolViewModel(
     private var searchJob: Job? = null
 
     fun onQuery(value: String) {
-        _state.update { it.copy(query = value) }
         searchJob?.cancel()
+        val search = value.trim().length >= 2
+        _state.update { it.copy(query = value, results = emptyList(), searching = search, error = null) }
+        if (!search) return
         searchJob = viewModelScope.launch {
             delay(350)
-            if (value.trim().length < 2) {
-                _state.update { it.copy(results = emptyList(), searching = false, error = null) }
-                return@launch
-            }
-            _state.update { it.copy(searching = true, error = null) }
             try {
                 val results = repository.searchSchools(value)
                 _state.update { it.copy(results = results, searching = false) }

@@ -134,7 +134,10 @@ fun DaylineRoot() {
                 }
             }
             composable(Routes.SCHOOL) {
-                SchoolScreen(onContinue = { nav.navigate(Routes.LOGIN) })
+                SchoolScreen(
+                    onContinue = { nav.navigate(Routes.LOGIN) },
+                    onScanQr = { nav.navigate(Routes.QR) },
+                )
             }
             composable(Routes.LOGIN) {
                 LoginScreen(
@@ -148,7 +151,13 @@ fun DaylineRoot() {
                 )
             }
             composable(Routes.QR) {
-                QrScanScreen(onDone = { nav.popBackStack() })
+                QrScanScreen(onDone = {
+                    if (nav.previousBackStackEntry?.destination?.route == Routes.SCHOOL) {
+                        nav.navigate(Routes.LOGIN) { popUpTo(Routes.QR) { inclusive = true } }
+                    } else {
+                        nav.popBackStack()
+                    }
+                })
             }
             composable(Routes.TIMETABLE) {
                 TimetableScreen(onLesson = { nav.navigate(Routes.lesson(it)) })

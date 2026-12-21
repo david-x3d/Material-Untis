@@ -5,13 +5,14 @@
     <string name="nav_absences">Absences</string>
     <string name="nav_settings">Settings</string>
     <string name="school_title">Your school</string>
-    <string name="school_search_hint">Search school</string>
+    <string name="school_search_hint">School name or WebUntis link</string>
     <string name="school_search_empty">No schools match that name.</string>
     <string name="school_manual">Or enter server and school</string>
     <string name="school_host_hint">Server (e.g. ajax.webuntis.com)</string>
     <string name="school_login_hint">School name</string>
     <string name="school_continue">Continue</string>
-    <string name="school_search_error">School search failed. Enter server and school manually.</string>
+    <string name="school_search_error">School search is unavailable. Try again or paste your school’s WebUntis link into the search field.</string>
+    <string name="school_link_invalid">Use the HTTPS link to your school with “?school=…” or enter the server and school manually.</string>
     <string name="login_title">Sign in</string>
     <string name="login_subtitle">Use your own account only. Do not share credentials.</string>
     <string name="login_user">Username</string>

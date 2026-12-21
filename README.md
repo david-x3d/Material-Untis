@@ -87,7 +87,7 @@ Sick reports you send in demo mode show up in the list and survive a refresh unt
 - **Plain JSON-RPC.** `POST https://<host>/WebUntis/jsonrpc.do?school=<school>` with `authenticate`, `logout`, `getTimetable`, `getLatestImportTime` and `getTimegridUnits`. The session is the `JSESSIONID` cookie from `authenticate`.
 - **One retry, no loops.** On an auth error or HTTP 401 the app signs in once more, then shows the error.
 - **Untis time, not device time.** Dates are `YYYYMMDD`, times are ints (`720` = 07:20). The device time zone is only used for "now".
-- **School search** uses `searchSchool` on `mobile.webuntis.com/ms/schoolquery2`, like the official mobile clients. Entering server + school by hand always works.
+- **School search** uses `searchSchool` on `schoolsearch.webuntis.com/schoolquery2` with the legacy mobile directory as a fallback. If the directory is offline, paste the school’s HTTPS WebUntis link with `?school=…`, scan the Untis login QR code, or enter server and school manually.
 - **Secret login** turns the QR code's `key` (hex or base32) into a TOTP (SHA-1, 6 digits, 30 s) and sends it as the password to the same `authenticate` call.
 
 ## Privacy

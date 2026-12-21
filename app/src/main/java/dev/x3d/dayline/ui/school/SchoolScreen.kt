@@ -45,6 +45,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SchoolScreen(
     onContinue: () -> Unit,
+    onScanQr: () -> Unit,
     viewModel: SchoolViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -72,7 +73,14 @@ fun SchoolScreen(
             item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { LoadingIndicator() } }
         }
         if (state.error != null) {
-            item { Text(stringResource(R.string.school_search_error), color = MaterialTheme.colorScheme.error) }
+            item {
+                Column {
+                    Text(stringResource(R.string.school_search_error), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { viewModel.onQuery(state.query) }) {
+                        Text(stringResource(R.string.error_retry))
+                    }
+                }
+            }
         }
         itemsIndexed(state.results, key = { _, it -> it.host + it.loginName }) { index, school ->
             val big = 24.dp
@@ -103,10 +111,16 @@ fun SchoolScreen(
             }
         }
         if (!state.searching && state.query.trim().length >= 2 && state.results.isEmpty() && state.error == null) {
-            item { Text(stringResource(R.string.school_search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item {
+                val hint = if ("://" in state.query) R.string.school_link_invalid else R.string.school_search_empty
+                Text(stringResource(hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         item {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(onClick = onScanQr) {
+                    Text(stringResource(R.string.login_scan_qr))
+                }
                 TextButton(onClick = { manual = !manual }) {
                     Icon(Icons.Outlined.Dns, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
