@@ -12,8 +12,8 @@ android {
         applicationId = "dev.x3d.dayline"
         minSdk = 30
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.6.1"
+        versionCode = 10
+        versionName = "0.6.2"
     }
 
     // A missing release key must never silently select a machine-specific debug key.
