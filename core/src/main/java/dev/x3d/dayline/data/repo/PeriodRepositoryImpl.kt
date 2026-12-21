@@ -11,6 +11,8 @@ import dev.x3d.dayline.data.prefs.UserPrefs
 import dev.x3d.dayline.data.rpc.SchoolSearchClient
 import dev.x3d.dayline.data.rpc.Totp
 import dev.x3d.dayline.data.rpc.WebUntisClient
+import dev.x3d.dayline.domain.LessonAlerts
+import dev.x3d.dayline.domain.lessonChanges
 import dev.x3d.dayline.domain.PeriodException
 import dev.x3d.dayline.domain.PeriodRepository
 import dev.x3d.dayline.data.mapper.AbsenceMapper
@@ -59,6 +61,7 @@ class PeriodRepositoryImpl(
     private val prefs: UserPrefs,
     private val watchPusher: WatchPusher?,
     private val json: Json,
+    private val alerts: LessonAlerts? = null,
 ) : PeriodRepository {
 
     fun interface WatchPusher {
@@ -232,8 +235,14 @@ class PeriodRepositoryImpl(
             startDate = start.yyyymmdd,
             endDate = end.yyyymmdd,
         )
+        val previous = lessonDao.listRange(start.yyyymmdd, end.yyyymmdd).map(LessonMapper::toDomain)
         val lessons = periods.map(LessonMapper::toDomain)
         lessonDao.replaceRange(start.yyyymmdd, end.yyyymmdd, lessons.map(LessonMapper::toEntity))
+        alerts?.let { sink ->
+            lessonChanges(previous, lessons).forEach { change ->
+                runCatching { sink.post(change) }
+            }
+        }
         runCatching {
             val grid = client.getTimegridUnits().map(LessonMapper::toTimegrid)
             if (grid.isEmpty()) return@runCatching

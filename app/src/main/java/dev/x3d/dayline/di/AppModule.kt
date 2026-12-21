@@ -1,5 +1,7 @@
 package dev.x3d.dayline.di
 
+import dev.x3d.dayline.domain.LessonAlerts
+import dev.x3d.dayline.sync.AndroidLessonAlerts
 import dev.x3d.dayline.data.repo.PeriodRepositoryImpl
 import dev.x3d.dayline.sync.SyncScheduler
 import dev.x3d.dayline.sync.TimetableSyncWorker
@@ -18,6 +20,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
+    single<LessonAlerts> { AndroidLessonAlerts(androidContext()) }
     single<PeriodRepositoryImpl.WatchPusher> { WearableWatchPusher(androidContext()) }
     single { SyncScheduler(androidContext()) }
     single { QrDraftStore() }

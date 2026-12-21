@@ -12,8 +12,8 @@ android {
         applicationId = "dev.x3d.dayline"
         minSdk = 30
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.5.0"
+        versionCode = 8
+        versionName = "0.6.0"
     }
 
     // Release signing comes from the environment (CI secrets). Without it, release builds are

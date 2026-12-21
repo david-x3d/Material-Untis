@@ -125,4 +125,10 @@ Das wird wie in WebUntis an deine Schule gesendet.</string>
     <string name="demo_settings">App ausprobieren / Einstellungen</string>
     <string name="demo_report_saved">Demo-Krankmeldung lokal gespeichert.</string>
     <string name="demo_exit">Demo-Modus beenden</string>
+    <string name="alert_channel">Stundenplanänderungen</string>
+    <string name="alert_cancel">Ausfall</string>
+    <string name="alert_sub">Vertretung</string>
+    <string name="alert_change">Änderung</string>
+    <string name="alert_room">Raum %1$s</string>
+    <string name="alert_back">Findet wieder statt</string>
 </resources>

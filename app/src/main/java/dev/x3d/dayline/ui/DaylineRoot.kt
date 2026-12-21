@@ -1,5 +1,12 @@
 package dev.x3d.dayline.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -65,6 +72,16 @@ fun DaylineRoot() {
     val repository = remember { GlobalContext.get().get<PeriodRepository>() }
     val demo by repository.demoMode.collectAsStateWithLifecycle()
     val session by repository.session.collectAsStateWithLifecycle()
+    if (Build.VERSION.SDK_INT >= 33) {
+        var asked by rememberSaveable { mutableStateOf(false) }
+        val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+        LaunchedEffect(session, demo) {
+            if (session != null && !demo && !asked) {
+                asked = true
+                request.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
     val nav = rememberNavController()
     val start = remember { if (repository.session.value == null) Routes.WELCOME else Routes.TIMETABLE }
     val backStack by nav.currentBackStackEntryAsState()

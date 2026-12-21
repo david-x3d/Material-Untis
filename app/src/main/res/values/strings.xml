@@ -126,4 +126,10 @@ This is sent to your school like in WebUntis.</string>
     <string name="demo_settings">Try the app / Settings</string>
     <string name="demo_report_saved">Demo report saved locally.</string>
     <string name="demo_exit">Exit demo mode</string>
+    <string name="alert_channel">Timetable changes</string>
+    <string name="alert_cancel">Cancellation</string>
+    <string name="alert_sub">Substitution</string>
+    <string name="alert_change">Timetable change</string>
+    <string name="alert_room">Room %1$s</string>
+    <string name="alert_back">Lesson reinstated</string>
 </resources>

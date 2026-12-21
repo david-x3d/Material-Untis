@@ -52,6 +52,7 @@ val coreModule = module {
                 credentials = get(),
                 prefs = get(),
                 watchPusher = getOrNull<PeriodRepositoryImpl.WatchPusher>(),
+                alerts = getOrNull<dev.x3d.dayline.domain.LessonAlerts>(),
                 json = get(),
             ),
             prefs = get(),
